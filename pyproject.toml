@@ -3,6 +3,7 @@
 members = [
     "src/email_api",
     "src/gmail_impl",
+    "src/service_client_adapter",
 ]
 
 [project]
@@ -11,12 +12,16 @@ version = "0.1.0"
 description = "OSPSD TA Task - Email client workspace"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+]
 
 [tool.uv.sources]
 # Workspace component sources
 email-api = { workspace = true }
 gmail-impl = { workspace = true }
+service-client-adapter = { workspace = true }
 
 [project.optional-dependencies]
 # Shared development tools used across all workspace components
@@ -36,6 +41,14 @@ email = [
 gmail = [
     "gmail-impl>=0.1.0",
 ]
+adapter = [
+    "service-client-adapter>=0.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "openapi-python-client>=0.26.1",
+]
 
 # Shared tool configuration for all workspace members
 [tool.ruff]
@@ -43,6 +56,10 @@ target-version = "py312"
 line-length = 88
 fix = true
 src = ["src"]
+extend-exclude = [
+    "src/mail_service_client_impl",
+    "demo_service_client.py",
+]
 
 [tool.ruff.lint]
 # Enable ALL available linter rules for maximum code quality enforcement
@@ -58,6 +75,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["ANN001", "ARG002", "INP001", "PLC0415", "PLR2004", "S101", "SLF001", "S603"]
 "main.py" = ["T201", "PLR2004"]
+"demo_adapter.py" = ["T201", "PLR0915"]
+"src/mail_client_services/main.py" = ["TRY301"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -65,7 +84,7 @@ convention = "google"
 [tool.ruff.lint.isort]
 # Use ruff's built-in import sorting (replaces isort)
 force-sort-within-sections = true
-known-first-party = ["email_api", "gmail_impl"]
+known-first-party = ["email_api", "gmail_impl", "mail_client_services"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -77,10 +96,15 @@ line-ending = "auto"
 python_version = "3.12"
 strict = true
 explicit_package_bases = true
-mypy_path = "src/email_api/src:src/gmail_impl/src"
+mypy_path = "src/email_api/src:src/gmail_impl/src:src/service_client_adapter/src:src"
 show_error_codes = true
 warn_unused_ignores = true
-exclude = ["tests/", "src/*/tests/"]
+exclude = [
+    "tests/",
+    "src/*/tests/",
+    "src/mail_service_client_impl/",
+    "demo_.*\\.py",
+]
 
 # Ignore missing type stubs for third-party libraries without them
 [[tool.mypy.overrides]]
@@ -100,7 +124,12 @@ addopts = [
     "--cov-report=term-missing",
     "--import-mode=importlib",
 ]
-testpaths = ["src/*/tests", "tests"]
+testpaths = [
+    "src/email_api/tests",
+    "src/gmail_impl/tests",
+    "src/service_client_adapter/tests",
+    "tests",
+]
 markers = [
     "unit: marks tests as unit tests",
     "integration: marks tests as integration tests",

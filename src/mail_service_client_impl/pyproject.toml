@@ -1,0 +1,17 @@
+[project]
+name = "mail-service-client-impl"
+version = "0.1.0"
+description = "Implementation of email_api.Client using auto-generated service client"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "email-api",
+    "mail-client-service-api-client",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mail_service_client_impl"]
